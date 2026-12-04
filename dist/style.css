@@ -125,6 +125,14 @@ h1 em { color: var(--accent); font: italic 400 1.05em/.9 var(--serif); letter-sp
 .detail-head { margin-bottom: clamp(22px, 2.5vw, 40px); }
 .detail-head h1 { max-width: 15ch; font-size: clamp(3rem, 5.8vw, 6.8rem); }
 .detail-intro { margin-top: 17px; max-width: 55ch; color: var(--soft); font-size: clamp(1.04rem, 1.4vw, 1.33rem); line-height: 1.5; }
+.project-links { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.project-action {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px;
+  border: 1px solid var(--rule); border-radius: 100px; color: var(--paper);
+  font-size: .88rem; font-weight: 600; text-decoration: none;
+}
+.project-action:first-child { background: var(--accent); color: var(--ink); border-color: var(--accent); }
+.project-action:hover { background: var(--paper); color: var(--ink); border-color: var(--paper); }
 .project-gallery {
   margin-bottom: 28px; padding: clamp(12px, 2vw, 28px); border-radius: 3px;
   color: var(--ink); background: var(--paper); box-shadow: 0 8px 23px rgb(12 20 85 / .2);
@@ -133,6 +141,9 @@ h1 em { color: var(--accent); font: italic 400 1.05em/.9 var(--serif); letter-sp
 .project-gallery .rv-control:focus-visible, .project-gallery .rv-frame:focus-visible { outline-color: var(--blue); }
 .detail-content { max-width: 69ch; font-size: clamp(1rem, 1.1vw, 1.15rem); line-height: 1.64; overflow-wrap: break-word; }
 .detail-content p + p { margin-top: 1.05em; }
+.project-section { margin-bottom: 20px; padding: 19px 0 0; border-top: 1px solid var(--rule); }
+.project-section h2 { margin: 0 0 8px; font-size: clamp(1.3rem, 2vw, 1.58rem); line-height: 1.2; }
+.project-section p { color: var(--soft); }
 .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 24px 0 12px; padding: 0; list-style: none; }
 .pill-list li { border: 1px solid var(--rule); border-radius: 100px; padding: 3px 11px; font-size: .78rem; }
 .text-link { display: inline-block; margin: 8px 18px 4px 0; overflow-wrap: anywhere; }
@@ -143,7 +154,7 @@ h1 em { color: var(--accent); font: italic 400 1.05em/.9 var(--serif); letter-sp
 .contact-links { display: grid; margin-top: 25px; border-top: 1px solid var(--rule); }
 .contact-links .text-link { display: block; margin: 0; padding: 13px 1px; text-decoration: none; border-bottom: 1px solid var(--rule); }
 .contact-links .text-link::after { content: " ↗"; color: var(--accent); }
-.rv-cursor-ghost { background: var(--accent); }
+.rv-cursor-ghost { color: var(--accent); }
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .card-media img { transition: transform .45s cubic-bezier(.2,.65,.3,1); }
   .project-card:hover .card-media img { transform: scale(1.025); }

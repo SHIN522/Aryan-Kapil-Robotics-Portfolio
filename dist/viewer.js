@@ -2,6 +2,8 @@
   'use strict';
   const mounted = new WeakMap();
   const activePlayers = new Set();
+  const slideInterval = 4500;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const node = (tag, className, text) => {
     const result = document.createElement(tag);
     if (className) result.className = className;
@@ -18,9 +20,10 @@
 
   // Both views use the same slide state, so closing the viewer leaves the
   // inline gallery on the last image inspected.
-  function makePlayer(slides, label, initial, fullscreen, onChange, onExpand) {
+  function makePlayer(slides, label, initial, fullscreen, onChange, onExpand, playing = !reducedMotion.matches) {
     let index = initial, activeLayer, currentWidth = 0, currentHeight = 0, requestVersion = 0;
     let touchStart = null, suppressClickUntil = 0;
+    let timer, hovering = false, visible = false, covered = false;
     const root = node('div', 'rv-player');
     root.setAttribute('role', 'region');
     root.setAttribute('aria-roledescription', 'carousel');
@@ -36,11 +39,34 @@
     const count = node('span', 'rv-count');
     const caption = node('p', 'rv-caption');
     const controls = node('div', 'rv-controls');
-    count.setAttribute('aria-live', 'polite');
     count.setAttribute('aria-atomic', 'true');
     function navigate(delta) { show((index + delta + slides.length) % slides.length, true); }
+    const toggle = button('', '', () => setPlaying(!playing));
+    function schedule() {
+      clearTimeout(timer);
+      if (!playing || slides.length < 2 || !visible || covered || hovering || touchStart ||
+          document.hidden || root.querySelector(':focus-visible') || !root.isConnected) return;
+      timer = setTimeout(() => show((index + 1) % slides.length, true, true), slideInterval);
+    }
+    function setPlaying(value) {
+      playing = value;
+      toggle.textContent = playing ? 'Pause' : 'Play';
+      toggle.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+      schedule();
+    }
+    function followMotionPreference() { setPlaying(!reducedMotion.matches); }
+    for (const event of ['focusin', 'focusout']) root.addEventListener(event, () => queueMicrotask(schedule));
+    root.addEventListener('pointerenter', event => {
+      if (event.pointerType === 'touch') return;
+      hovering = true;
+      schedule();
+    });
+    root.addEventListener('pointerleave', () => {
+      hovering = false;
+      schedule();
+    });
     if (slides.length > 1) {
-      controls.append(button('Previous', 'Previous image', () => navigate(-1)), count,
+      controls.append(toggle, button('Previous', 'Previous image', () => navigate(-1)), count,
         button('Next', 'Next image', () => navigate(1)));
     }
     if (!fullscreen) controls.append(button('Full screen', 'Open full-screen viewer', e => onExpand(index, e.currentTarget)));
@@ -61,11 +87,13 @@
         currentWidth = w; currentHeight = h;
       }
     }
-    function show(n, announce = false) {
+    function show(n, synchronize = false, automatic = false) {
+      schedule();
       if (n === index && activeLayer) return;
       index = n;
       const version = ++requestVersion;
       const slide = slides[n];
+      count.setAttribute('aria-live', automatic ? 'off' : 'polite');
       count.textContent = (n + 1) + ' / ' + slides.length;
       count.setAttribute('aria-label', 'Image ' + (n + 1) + ' of ' + slides.length);
       caption.textContent = slide.caption;
@@ -101,7 +129,7 @@
       photo.src = slide.src;
       blur.src = slide.src;
       resize();
-      if (announce) onChange(n);
+      if (synchronize) onChange(n);
     }
     function keydown(event) {
       if (event.altKey || event.ctrlKey || event.metaKey || slides.length < 2) return;
@@ -114,26 +142,48 @@
     root.addEventListener('keydown', keydown);
     frame.addEventListener('touchstart', e => {
       touchStart = e.touches.length === 1 ? [e.touches[0].clientX, e.touches[0].clientY] : null;
+      schedule();
     }, { passive: true });
-    frame.addEventListener('touchcancel', () => { touchStart = null; }, { passive: true });
+    frame.addEventListener('touchcancel', () => { touchStart = null; schedule(); }, { passive: true });
     frame.addEventListener('touchend', e => {
       if (!touchStart || slides.length === 1) return;
       const dx = e.changedTouches[0].clientX - touchStart[0];
       const dy = e.changedTouches[0].clientY - touchStart[1];
       touchStart = null;
+      schedule();
       if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy) * 1.4) {
         suppressClickUntil = performance.now() + 450;
         navigate(dx < 0 ? 1 : -1);
       }
     }, { passive: true });
-    let observer;
+    let observer, visibilityObserver;
     function start() {
       show(initial);
       if (window.ResizeObserver) { observer = new ResizeObserver(resize); observer.observe(root); }
+      if (window.IntersectionObserver) {
+        visibilityObserver = new IntersectionObserver(([entry]) => {
+          visible = entry.isIntersecting;
+          schedule();
+        });
+        visibilityObserver.observe(frame);
+      } else {
+        visible = true;
+      }
+      document.addEventListener('visibilitychange', schedule);
+      reducedMotion.addEventListener('change', followMotionPreference);
+      setPlaying(playing);
       activePlayers.add(resize);
     }
-    function destroy() { observer?.disconnect(); activePlayers.delete(resize); }
-    return { root, start, show, keydown, destroy };
+    function destroy() {
+      clearTimeout(timer);
+      observer?.disconnect();
+      visibilityObserver?.disconnect();
+      document.removeEventListener('visibilitychange', schedule);
+      reducedMotion.removeEventListener('change', followMotionPreference);
+      activePlayers.delete(resize);
+    }
+    return { root, start, show, keydown, destroy, setPlaying, isPlaying: () => playing,
+      setCovered(value) { covered = value; schedule(); } };
   }
   window.addEventListener('resize', () => activePlayers.forEach(fn => fn()), { passive: true });
 
@@ -154,12 +204,13 @@
     const inline = makePlayer(slides, label, 0, false, () => {}, openViewer);
     function openViewer(index, opener) {
       if (dialog?.open) return;
+      inline.setCovered(true);
       dialog = node('dialog', 'rv-dialog');
       dialog.setAttribute('aria-label', label + ' full-screen viewer');
       const head = node('div', 'rv-dialog-head');
       const close = button('Close', 'Close full-screen viewer', () => dialog.close());
       head.append(node('strong', '', label), close);
-      const full = makePlayer(slides, label, index, true, n => inline.show(n));
+      const full = makePlayer(slides, label, index, true, n => inline.show(n, false, true), null, inline.isPlaying());
       full.root.classList.add('rv-dialog-body');
       dialog.append(head, full.root); document.body.append(dialog);
       dialog.addEventListener('keydown', e => {
@@ -168,6 +219,8 @@
       });
       dialog.addEventListener('close', () => {
         full.destroy(); dialog.remove(); dialog = null;
+        inline.setPlaying(full.isPlaying());
+        inline.setCovered(false);
         if (opener.isConnected) opener.focus({ preventScroll: true });
       }, { once: true });
       dialog.showModal(); full.start(); close.focus({ preventScroll: true });
@@ -193,40 +246,51 @@
     }
   }).observe(document.body, { childList: true, subtree: true });
 
-  // A bounded trail paints only while the mouse is in motion.
+  // Draw delayed samples of the pointer path only while the trail is visible.
   const enableTrail = matchMedia('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
   let stopTrail;
   function updateTrail() {
     stopTrail?.(); stopTrail = null;
     if (!enableTrail.matches) return;
-    const trail = Array.from({ length: 4 }, (_, i) => {
+    const trail = Array.from({ length: 8 }, () => {
       const ghost = node('i', 'rv-cursor-ghost');
       ghost.setAttribute('aria-hidden', 'true'); document.body.append(ghost);
-      return { ghost, x: 0, y: 0, strength: .4 - i * .065 };
+      return ghost;
     });
-    let x = 0, y = 0, lastMove = 0, frame = 0;
+    const samples = [];
+    let frame = 0;
     function hide() {
-      cancelAnimationFrame(frame); frame = 0; lastMove = 0;
-      trail.forEach(p => { p.ghost.style.opacity = 0; });
+      cancelAnimationFrame(frame); frame = 0; samples.length = 0;
+      trail.forEach(ghost => { ghost.style.opacity = 0; });
     }
     function draw(time) {
-      const age = time - lastMove;
-      if (age > 240) { hide(); return; }
-      let leadX = x, leadY = y;
-      for (const p of trail) {
-        p.x += (leadX - p.x) * .42; p.y += (leadY - p.y) * .42;
-        const distance = Math.hypot(x - p.x, y - p.y);
-        p.ghost.style.transform = 'translate3d(' + p.x + 'px,' + p.y + 'px,0)';
-        p.ghost.style.opacity = String(p.strength * Math.min(1, distance / 14) * Math.max(0, 1 - age / 240));
-        leadX = p.x; leadY = p.y;
-      }
+      const latest = samples.at(-1);
+      const age = Math.max(0, time - latest.time);
+      if (age >= 360) { hide(); return; }
+      let previousX = latest.x, previousY = latest.y;
+      trail.forEach((ghost, index) => {
+        const sampleTime = time - (index + 1) * 26;
+        const before = samples.findLastIndex(sample => sample.time <= sampleTime);
+        if (before < 0) { ghost.style.opacity = 0; return; }
+        const point = samples[before];
+        const next = samples[before + 1] || point;
+        const fraction = next === point ? 0 : (sampleTime - point.time) / (next.time - point.time);
+        const x = point.x + (next.x - point.x) * fraction;
+        const y = point.y + (next.y - point.y) * fraction;
+        if (Math.hypot(x - previousX, y - previousY) < 8) { ghost.style.opacity = 0; return; }
+        ghost.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
+        ghost.style.opacity = String((.85 - index * .075) * (1 - age / 360));
+        previousX = x; previousY = y;
+      });
       frame = requestAnimationFrame(draw);
     }
     function move(e) {
       if (e.pointerType !== 'mouse') return;
-      x = e.clientX; y = e.clientY;
-      if (!lastMove) trail.forEach(p => { p.x = x; p.y = y; });
-      lastMove = performance.now();
+      const parent = e.target.closest?.('.rv-dialog') || document.body;
+      if (trail[0].parentNode !== parent) { hide(); parent.append(...trail); }
+      const time = performance.now();
+      samples.push({ x: e.clientX, y: e.clientY, time });
+      while (samples.length > 2 && samples[1].time < time - 250) samples.shift();
       if (!frame) frame = requestAnimationFrame(draw);
     }
     window.addEventListener('pointermove', move, { passive: true });
@@ -235,7 +299,7 @@
     stopTrail = () => {
       hide(); window.removeEventListener('pointermove', move);
       document.documentElement.removeEventListener('pointerleave', hide);
-      window.removeEventListener('blur', hide); trail.forEach(p => p.ghost.remove());
+      window.removeEventListener('blur', hide); trail.forEach(ghost => ghost.remove());
     };
   }
   updateTrail(); enableTrail.addEventListener('change', updateTrail);

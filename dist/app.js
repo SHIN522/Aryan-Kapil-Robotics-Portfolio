@@ -68,8 +68,12 @@
 
   function projectPage(project) {
     const article = el('article', 'detail project-detail');
-    const heading = header('detail-head', project.category, project.title);
-    heading.append(el('p', 'detail-intro', project.summary));
+    const heading = header('detail-head', project.category, project.pageTitle || project.title);
+    const projectLinks = el('div', 'project-links');
+    for (const item of project.links) {
+      projectLinks.append(link(item.href, item.label + ' ↗', 'project-action'));
+    }
+    heading.append(el('p', 'detail-intro', project.intro), projectLinks);
     const gallery = el('div', 'project-gallery');
     gallery.setAttribute('data-gallery', '');
     gallery.setAttribute('aria-label', project.title + ' gallery');
@@ -81,12 +85,15 @@
       gallery.append(fig);
     }
     const description = el('div', 'detail-content');
-    for (const paragraph of project.body) description.append(el('p', '', paragraph));
+    for (const [title, paragraph] of project.body) {
+      const section = el('section', 'project-section');
+      section.append(el('h2', '', title), el('p', '', paragraph));
+      description.append(section);
+    }
     const stack = el('ul', 'pill-list');
     stack.setAttribute('aria-label', 'Tools and methods');
     for (const item of project.stack) stack.append(el('li', '', item));
     description.append(stack);
-    for (const item of project.links) description.append(link(item.href, item.label));
     article.append(link('#work', '← All work', 'back-link'), heading, gallery, description);
     main.replaceChildren(article);
   }
@@ -133,7 +140,7 @@
     let title = 'Selected work';
     if (project) {
       projectPage(project);
-      title = project.title;
+      title = project.pageTitle || project.title;
     } else if (route === 'about') {
       about();
       page = 'about';

@@ -4,9 +4,12 @@ window.ROBOTICS_PROJECTS = [
     "title": "Chitti",
     "category": "Human–robot interaction",
     "summary": "A webcam turns hand gestures into the joint movements of a simulated robotic hand.",
+    "intro": "I built Chitti to see how closely a simulated arm could follow a person’s hand movements using one webcam. The current prototype maps independent finger flexion, wrist roll and elbow bend to 17 joints in CoppeliaSim.",
     "body": [
-      "I started Chitti by mapping hand landmarks from a webcam to joint commands in CoppeliaSim. Raising two fingers or opening my palm changes the pose of the simulated hand. The controller also handles pinching, wrist rotation and elbow flexion.",
-      "I developed later stages with assistance and explored recorded EEG signals offline. The gallery shows the camera-driven simulation."
+      ["From landmarks to joint motion", "MediaPipe estimates finger, wrist, elbow and shoulder positions. My initial Python controller turned those landmarks into joint targets. Later stages added neutral-pose calibration, smoothing and a local Lua receiver. When the hand is occluded, its joints hold while the visible elbow can keep tracking."],
+      ["What I tested", "The webcam demo shows a hand and its simulated counterpart moving together. The repository also includes a camera-free fixture that checks both arms’ joint readback for pinch, release, wrist roll, elbow motion, isolated finger flexion and tracking loss."],
+      ["Recorded EEG experiment", "A separate benchmark used four motor-imagery cues to select Open, Close, Pinch and Point. It reached 62.4% balanced accuracy across 2,368 held-out trials. At a 0.90 score threshold it issued 529 commands, of which 488 were correct. Physical actuation and live EEG control remain future work."],
+      ["Arm design credits", "The original simulated assembly drew on Mahdi Elsayed Hussein’s myoelectric arm and TheForgotenSoul’s printable adaptation. I reconstructed the joint frames for simulation and developed later stages with assistance. The public demo includes a simplified 17-joint arm."]
     ],
     "stack": [
       "Python",
@@ -37,16 +40,22 @@ window.ROBOTICS_PROJECTS = [
         "height": 962
       }
     ],
-    "links": []
+    "links": [
+      {"label": "View project repository", "href": "https://github.com/SHIN522/Chitti"},
+      {"label": "Read the EEG benchmark", "href": "https://github.com/SHIN522/Chitti/tree/main/eeg"}
+    ]
   },
   {
     "id": "syringetwin",
     "title": "SyringeTwin",
+    "pageTitle": "Syringe Twin",
     "category": "Industrial automation",
     "summary": "A six-station digital twin traces how press wear affects part quality and assembly-line output.",
+    "intro": "Our team built a digital twin of a smart syringe assembly cell to study what happens when press wear starts affecting quality. The simulator follows individual parts so a fault can be traced from the press to its effect on the rest of the line.",
     "body": [
-      "Our team modelled ten pallets moving through printing, pressing, capping, inspection and packing. A Python engine advances the line in 0.1-second steps and records each part’s history. OpenPLC handles supervisory control over Modbus TCP.",
-      "Copies of the running simulation let us compare maintenance decisions under the same starting conditions. Our project report documents 36 automated checks and 13 OpenPLC runtime acceptance cases. The wear and quality models are simulation assumptions."
+      ["One engine owns the clock", "Ten pallets move through printing, pressing, capping, inspection and packing across six stations. A Python process model advances the cell in 0.1-second steps and records each part’s history. CoppeliaSim animates the published state, and the OPC UA interface makes it available to other clients."],
+      ["Supervisory control and validation", "OpenPLC supervises run conditions, emergency-stop recovery, press-force checks and counters over Modbus TCP. Our report documents 36 automated checks and 13 OpenPLC runtime acceptance cases. A press overload demonstrated how one station can block work upstream and starve stations downstream."],
+      ["Comparing maintenance decisions", "The what-if tool copies a running simulation so maintenance strategies can start from the same state. In five matched one-hour runs, average good output was 217 units per hour when continuing with a worn tool, 234 after immediate replacement and 337 with condition-based replacement. The wear and quality models still need calibration against a physical cell."]
     ],
     "stack": [
       "Python",
@@ -95,7 +104,7 @@ window.ROBOTICS_PROJECTS = [
     ],
     "links": [
       {
-        "label": "View source on GitHub",
+        "label": "View project repository",
         "href": "https://github.com/SHIN522/syringe-twin"
       }
     ]
@@ -105,9 +114,11 @@ window.ROBOTICS_PROJECTS = [
     "title": "CSI Sense",
     "category": "Wireless sensing",
     "summary": "Two ESP32 receivers capture changes in Wi-Fi signals for experiments in indoor presence sensing.",
+    "intro": "Our team built a local testbed for studying how a person changes the Wi-Fi signals in a room. Two physical ESP32 receivers streamed channel measurements to a laptop, where we could inspect the signals and record sessions for later analysis.",
     "body": [
-      "Our team streamed Wi-Fi channel state information and signal strength from two ESP32 receivers to a laptop over UDP. The local interface records packets and lets us inspect changes in the wireless channel.",
-      "In a separate synthetic experiment, a five-class CNN correctly classified 496 of 500 held-out generated sessions. Our project report also documents 49 passing software tests. Evaluating presence sensing in real rooms requires labelled recordings."
+      ["From Wi-Fi packets to recordings", "The receivers sent Channel State Information (CSI) and received signal strength (RSSI) over UDP. The laptop validated and displayed incoming measurements and saved packet streams for analysis. This provided a way to compare signal changes without collecting camera footage."],
+      ["What the classifier measured", "We evaluated a five-class CNN on generated sessions. It classified 496 of 500 held-out synthetic sessions correctly. The report also records 49 passing software tests and a two-node hardware acquisition check."],
+      ["Testing in real rooms", "The next experiment needs labelled recordings from different rooms to measure how well the model transfers. Reliable physical presence classification and localization remain open."]
     ],
     "stack": [
       "ESP32",
@@ -175,16 +186,21 @@ window.ROBOTICS_PROJECTS = [
         "height": 711
       }
     ],
-    "links": []
+    "links": [
+      {"label": "View project write-up", "href": "https://aryankapil.netlify.app/work/csi-sense"}
+    ]
   },
   {
     "id": "ground-hazard",
     "title": "Ground-Hazard Detection",
+    "pageTitle": "Assistive Ground-Hazard Detection",
     "category": "Computer vision",
     "summary": "A road-damage detector turns cracks and potholes in video into directional text alerts.",
+    "intro": "Our team prototyped an assistive vision system that turns detected cracks and potholes on Indian roads into left, centre or right text alerts. We used example footage to see where the messages could help and where the detector would miss a defect or raise a false alert.",
     "body": [
-      "Our team paired a YOLO11n detector with OpenCV to flag four kinds of road damage. For each detection, the prototype assigns a left, centre or right zone and overlays a rule-based severity message on the video frame.",
-      "Our project report records a validation mAP@50 of 0.285 after 80 training epochs on RDD2022-India. A shadow triggered a false alert and a visible defect went undetected in example footage. Pedestrian-view evaluation remains open."
+      ["From bounding box to alert", "YOLO11n predicts four road-damage classes. OpenCV divides the frame into three zones and overlays a message showing the damage class, its direction and a rule-based severity estimate."],
+      ["Training and failure cases", "We trained on RDD2022-India for 80 epochs and recorded a validation mAP@50 of 0.285. The chosen operating point missed every transverse crack in the validation set. In examples, a shadow triggered a false alert and a visible defect passed without one."],
+      ["Next evaluation", "The next step is to collect pedestrian-view footage and measure how early the system detects hazards, how often it misses them and whether the messages remain understandable while walking."]
     ],
     "stack": [
       "Python",
@@ -251,6 +267,8 @@ window.ROBOTICS_PROJECTS = [
         "height": 1012
       }
     ],
-    "links": []
+    "links": [
+      {"label": "View project write-up", "href": "https://aryankapil.netlify.app/work/ground-hazard-detection"}
+    ]
   }
 ];
