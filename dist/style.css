@@ -144,6 +144,19 @@ h1 em { color: var(--accent); font: italic 400 1.05em/.9 var(--serif); letter-sp
 .project-section { margin-bottom: 20px; padding: 19px 0 0; border-top: 1px solid var(--rule); }
 .project-section h2 { margin: 0 0 8px; font-size: clamp(1.3rem, 2vw, 1.58rem); line-height: 1.2; }
 .project-section p { color: var(--soft); }
+.project-neighbors {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2.5vw, 24px); margin: clamp(28px, 5vw, 56px) 0 8px;
+}
+.project-neighbor {
+  display: grid; align-content: start; gap: 5px; padding: clamp(12px, 2vw, 22px);
+  border: 1px solid var(--rule); border-radius: 3px; text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.project-neighbor[rel="next"] { text-align: right; }
+.project-neighbor-direction { color: var(--accent); font-size: .79rem; }
+.project-neighbor-title { font-size: clamp(.98rem, 1.6vw, 1.35rem); font-weight: 600; line-height: 1.22; }
+.project-neighbor:hover, .project-neighbor:focus-visible { background: rgb(248 246 237 / .08); border-color: var(--accent); }
 .pill-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 24px 0 12px; padding: 0; list-style: none; }
 .pill-list li { border: 1px solid var(--rule); border-radius: 100px; padding: 3px 11px; font-size: .78rem; }
 .text-link { display: inline-block; margin: 8px 18px 4px 0; overflow-wrap: anywhere; }

@@ -95,6 +95,22 @@
     for (const item of project.stack) stack.append(el('li', '', item));
     description.append(stack);
     article.append(link('#work', '← All work', 'back-link'), heading, gallery, description);
+    if (projects.length > 1) {
+      const neighbors = el('nav', 'project-neighbors');
+      neighbors.setAttribute('aria-label', 'Browse selected work');
+      const index = projects.indexOf(project);
+      for (const [step, label, direction] of [
+        [-1, '← Previous project', 'prev'], [1, 'Next project →', 'next']
+      ]) {
+        const neighbor = projects[(index + step + projects.length) % projects.length];
+        const target = link('#project/' + neighbor.id, '', 'project-neighbor');
+        target.rel = direction;
+        target.append(el('span', 'project-neighbor-direction', label),
+          el('span', 'project-neighbor-title', neighbor.pageTitle || neighbor.title));
+        neighbors.append(target);
+      }
+      article.append(neighbors);
+    }
     main.replaceChildren(article);
   }
 
@@ -137,8 +153,8 @@
     title.append('Get in ', el('em', '', 'touch.'));
     const heading = header('detail-head', 'Contact', title);
     const content = el('div', 'detail-content contact-links');
-    const email = 'aryan.kapil.btech2024@sitpune.edu.in';
-    content.append(link('mailto:' + email, email), link('https://github.com/SHIN522', 'GitHub'),
+    const emails = ['arkapil2007251@gmail.com', 'aryan.kapil.btech2024@sitpune.edu.in'];
+    content.append(...emails.map(email => link('mailto:' + email, email)), link('https://github.com/SHIN522', 'GitHub'),
       link('https://www.linkedin.com/in/aryan-kapil-29219b250/', 'LinkedIn'),
       link('https://aryankapil.netlify.app/work', 'Creative portfolio'), cv());
     article.append(heading, content);
