@@ -106,15 +106,27 @@
     const portrait = media('media/portrait.webp', 'Aryan wearing headphones and holding a film slate outdoors');
     portrait.className = 'about-portrait';
     const content = el('div', 'detail-content about-copy');
-    const first = el('p');
-    first.append('A Third year Robotics & Automation Undergrad Student.', el('br'),
-      "from managing circuits to cinematography i've always known i loved both.");
-    const last = el('p');
-    last.append('feel free to roam around,', el('br'), 'Thanks.');
-    content.append(first,
-      el('p', '', "I've been a Film Maker since 5 Years, and a Video Editor since 8 Years, during these years it never really feels that long. Because it never feels like work. I'm someone who works on Intuition, a concerning amount of Hardwork and rapid moodswings. sometimes, a little too random."),
-      el('p', '', "I like working on films, helping people convert their ideas into real life and coordinating with people to make my own ideas a reality. that's me. a lot of creativity, some technicality, and very little room to spare for errors."),
-      last, cv());
+    const paragraphs = [
+      ['A Third year Robotics & Automation Undergrad Student.',
+        "from managing circuits to studying the human brain i've always known i loved both."],
+      ['Hence comes my Current Interest, BCI , Humanoid Robotics and Embodied AI.',
+        "i've worked on Embedded Systems , Computer Vision , ML , Automated Manufacturing Lines and wish to do so much more.",
+        "I'm someone who works on Intuition, a concerning amount of Hardwork and rapid moodswings. sometimes, a little too random. that's me , a lot of creativity, some technicality, and very little room to spare for errors."],
+      ['Some of my highlighted Projects have been Provided on this side.',
+        'would love for you to explore,',
+        'Thanks!']
+    ];
+    for (const lines of paragraphs) {
+      const paragraph = el('p');
+      const highlight = el('span', 'about-highlight');
+      lines.forEach((line, index) => {
+        if (index) highlight.append(el('br'));
+        highlight.append(line);
+      });
+      paragraph.append(highlight);
+      content.append(paragraph);
+    }
+    content.append(cv());
     article.append(heading, portrait, content);
     main.replaceChildren(article);
   }

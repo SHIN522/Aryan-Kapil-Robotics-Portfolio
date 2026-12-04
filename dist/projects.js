@@ -270,5 +270,52 @@ window.ROBOTICS_PROJECTS = [
     "links": [
       {"label": "View project write-up", "href": "https://aryankapil.netlify.app/work/ground-hazard-detection"}
     ]
+  },
+  {
+    "id": "smart-bus",
+    "title": "Smart Bus Fleet Monitoring",
+    "category": "FICC Cloud Computing · Microsoft Azure",
+    "summary": "Three virtual buses stream speed, energy and temperature to an Azure-backed monitoring dashboard.",
+    "intro": "For our FICC Cloud Computing project, we built and demonstrated a Microsoft Azure pipeline that takes readings from three virtual buses, assigns alerts and shows the latest fleet telemetry in a browser.",
+    "body": [
+      ["From simulated buses to Azure", "A Python simulator generated timestamped speed, remaining energy and operating temperature every five seconds. An HTTP-triggered Azure Function evaluated each reading, attached its status and alerts, and wrote the result to the BusReadings table in Azure Table Storage."],
+      ["What the dashboard showed", "The Azure-hosted frontend fetched the latest 50 readings through a separate Azure Functions endpoint. It displayed the measurements, active alerts and Normal, Warning or Critical status. The project report captured 1,142 stored readings and a dashboard window with 18 normal, 16 warning and 16 critical records."],
+      ["Try the browser demo", "The interactive demo simulates three buses in your browser. Switch to overspeed, low energy, high temperature or combined alerts to see the dashboard respond, then filter the latest readings or export them to CSV."],
+      ["Project scope and team", "We demonstrated the full pipeline using simulated telemetry. Physical sensors, GPS, route analytics and authenticated operator access were identified as next steps. I worked with Prateek Singh and Yatharth Kaul under the guidance of Manoj Shukla at Symbiosis Institute of Technology."]
+    ],
+    "stack": [
+      "Python",
+      "Azure Functions",
+      "Azure Table Storage",
+      "Azure Storage Static Website",
+      "JavaScript"
+    ],
+    "cover": "media/smart-bus-cover.webp",
+    "images": [
+      {
+        "src": "media/smart-bus-architecture.webp",
+        "alt": "An architecture diagram connecting the Python bus simulator, Azure Functions, Azure Table Storage and the web dashboard",
+        "caption": "Project presentation. Two Azure Functions routes connect telemetry ingestion and dashboard retrieval through Table Storage.",
+        "width": 1440,
+        "height": 810
+      },
+      {
+        "src": "media/smart-bus-alerts.webp",
+        "alt": "Three cards explain normal, warning and critical fleet statuses",
+        "caption": "Project presentation. Active threshold alerts determine the status of each reading.",
+        "width": 1440,
+        "height": 810
+      },
+      {
+        "src": "media/smart-bus-validation.webp",
+        "alt": "The presentation lists checks for telemetry generation, cloud persistence, dashboard retrieval and alert visibility",
+        "caption": "Project presentation. The team checked each step from generated telemetry to displayed alerts.",
+        "width": 1440,
+        "height": 810
+      }
+    ],
+    "links": [
+      {"label": "Open the interactive dashboard", "href": "demos/smart-bus/index.html"}
+    ]
   }
 ];
