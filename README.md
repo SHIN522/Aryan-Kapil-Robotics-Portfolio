@@ -1,6 +1,6 @@
 # Aryan Kapil · Robotics portfolio
 
-I study Robotics and Automation at Symbiosis Institute of Technology in Pune. These projects explore robot control, industrial automation, wireless sensing, computer vision and cloud telemetry.
+I study Robotics and Automation at Symbiosis Institute of Technology. These projects explore robot control, industrial automation, wireless sensing, computer vision and cloud telemetry.
 
 [Download my general CV (PDF)](https://raw.githubusercontent.com/SHIN522/Aryan-Kapil-Robotics-Portfolio/main/dist/cv.pdf) · [GitHub](https://github.com/SHIN522) · [Creative portfolio](https://aryankapil.netlify.app/work)
 

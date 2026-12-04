@@ -61,7 +61,6 @@ main:focus { outline: none; }
 }
 .name { font-weight: 620; font-size: clamp(1.28rem, 1.6vw, 1.64rem); line-height: 1.1; letter-spacing: -.05em; }
 .role { font-size: 1.025rem; line-height: 1.38; margin-top: 10px; letter-spacing: -.02em; }
-.location { display: flex; align-items: center; gap: 6px; margin-top: 13px; color: var(--soft); font-size: .8rem; }
 .section-nav { display: grid; justify-items: start; margin-top: 30px; }
 .section-nav a {
   display: inline-flex; align-items: center; gap: 9px; text-decoration: none;
@@ -190,8 +189,6 @@ h1 em { color: var(--accent); font: italic 400 1.05em/.9 var(--serif); letter-sp
   .name { font-size: 1.06rem; }
   .role { font-size: .85rem; margin-top: 3px; }
   .desktop-break { display: none; }
-  .location { margin-top: 4px; font-size: .73rem; }
-  .location svg { width: 10px; height: 11px; }
   .section-nav, .socials { display: flex; align-items: center; margin: 0; gap: 13px; }
   .section-nav a { gap: 5px; font-size: .86rem; }
   .socials { gap: 10px; }
