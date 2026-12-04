@@ -1,0 +1,161 @@
+(() => {
+  'use strict';
+
+  const main = document.getElementById('main');
+  const projects = window.ROBOTICS_PROJECTS;
+  if (!main || !Array.isArray(projects)) return;
+
+  function el(tag, className, content) {
+    const item = document.createElement(tag);
+    if (className) item.className = className;
+    if (content !== undefined) item.textContent = content;
+    return item;
+  }
+
+  function link(href, label, className = 'text-link') {
+    const anchor = el('a', className, label);
+    anchor.href = href;
+    return anchor;
+  }
+
+  function cv() {
+    const anchor = link('cv.pdf', 'Download CV (PDF)');
+    anchor.download = 'Aryan-Kapil-Robotics-CV.pdf';
+    return anchor;
+  }
+
+  function media(src, alt, width, height) {
+    const img = el('img');
+    img.src = src;
+    img.alt = alt;
+    if (width && height) {
+      img.width = width;
+      img.height = height;
+    }
+    img.decoding = 'async';
+    return img;
+  }
+
+  function header(className, eyebrow, title) {
+    const head = el('header', className);
+    const h1 = el('h1');
+    h1.append(title);
+    head.append(el('p', 'eyebrow', eyebrow), h1);
+    return head;
+  }
+
+  function work() {
+    const title = document.createDocumentFragment();
+    title.append('Selected ', el('em', '', 'work.'));
+    const heading = header('page-head', 'PORTFOLIO / ENGINEERING', title);
+    const grid = el('div', 'project-grid');
+    for (const project of projects) {
+      const card = link('#project/' + project.id, '', 'project-card hover-lift');
+      const picture = el('div', 'card-media');
+      const cover = media(project.cover, '');
+      picture.append(cover);
+      const copy = el('div', 'card-copy');
+      const category = el('p', 'category', project.category);
+      const title = el('h2', '', project.title);
+      const arrow = el('span', 'card-arrow', '↗');
+      arrow.setAttribute('aria-hidden', 'true');
+      copy.append(category, title, el('p', 'card-summary', project.summary), arrow);
+      card.append(picture, copy);
+      grid.append(card);
+    }
+    main.replaceChildren(heading, grid);
+  }
+
+  function projectPage(project) {
+    const article = el('article', 'detail project-detail');
+    const heading = header('detail-head', project.category, project.title);
+    heading.append(el('p', 'detail-intro', project.summary));
+    const gallery = el('div', 'project-gallery');
+    gallery.setAttribute('data-gallery', '');
+    gallery.setAttribute('aria-label', project.title + ' gallery');
+    for (const slide of project.images) {
+      const fig = el('figure');
+      const img = media(slide.src, slide.alt, slide.width, slide.height);
+      img.loading = 'lazy';
+      fig.append(img, el('figcaption', '', slide.caption));
+      gallery.append(fig);
+    }
+    const description = el('div', 'detail-content');
+    for (const paragraph of project.body) description.append(el('p', '', paragraph));
+    const stack = el('ul', 'pill-list');
+    stack.setAttribute('aria-label', 'Tools and methods');
+    for (const item of project.stack) stack.append(el('li', '', item));
+    description.append(stack);
+    for (const item of project.links) description.append(link(item.href, item.label));
+    article.append(link('#work', '← All work', 'back-link'), heading, gallery, description);
+    main.replaceChildren(article);
+  }
+
+  function about() {
+    const article = el('article', 'detail about-detail');
+    const title = document.createDocumentFragment();
+    title.append('Hey!', el('br'), "I'm ", el('em', '', 'Aryan.'));
+    const heading = header('detail-head', 'About me', title);
+    const portrait = media('media/portrait.webp', 'Aryan wearing headphones and holding a film slate outdoors');
+    portrait.className = 'about-portrait';
+    const content = el('div', 'detail-content about-copy');
+    const first = el('p');
+    first.append('A Third year Robotics & Automation Undergrad Student.', el('br'),
+      "from managing circuits to cinematography i've always known i loved both.");
+    const last = el('p');
+    last.append('feel free to roam around,', el('br'), 'Thanks.');
+    content.append(first,
+      el('p', '', "I've been a Film Maker since 5 Years, and a Video Editor since 8 Years, during these years it never really feels that long. Because it never feels like work. I'm someone who works on Intuition, a concerning amount of Hardwork and rapid moodswings. sometimes, a little too random."),
+      el('p', '', "I like working on films, helping people convert their ideas into real life and coordinating with people to make my own ideas a reality. that's me. a lot of creativity, some technicality, and very little room to spare for errors."),
+      last, cv());
+    article.append(heading, portrait, content);
+    main.replaceChildren(article);
+  }
+
+  function contact() {
+    const article = el('article', 'detail contact-detail');
+    const title = document.createDocumentFragment();
+    title.append('Get in ', el('em', '', 'touch.'));
+    const heading = header('detail-head', 'Contact', title);
+    const content = el('div', 'detail-content contact-links');
+    const email = 'aryan.kapil.btech2024@sitpune.edu.in';
+    content.append(link('mailto:' + email, email), link('https://github.com/SHIN522', 'GitHub'),
+      link('https://www.linkedin.com/in/aryan-kapil-29219b250/', 'LinkedIn'),
+      link('https://aryankapil.netlify.app/work', 'Creative portfolio'), cv());
+    article.append(heading, content);
+    main.replaceChildren(article);
+  }
+
+  function render(moveFocus = false) {
+    const route = location.hash.slice(1).replace(/^\//, '') || 'work';
+    const project = projects.find(item => route === 'project/' + item.id);
+    let page = 'work';
+    let title = 'Selected work';
+    if (project) {
+      projectPage(project);
+      title = project.title;
+    } else if (route === 'about') {
+      about();
+      page = 'about';
+      title = 'About';
+    } else if (route === 'contact') {
+      contact();
+      page = 'contact';
+      title = 'Contact';
+    } else {
+      work();
+    }
+    document.title = title + ' · Aryan Kapil';
+    for (const anchor of document.querySelectorAll('[data-nav]')) {
+      if (anchor.dataset.nav === page) anchor.setAttribute('aria-current', project ? 'location' : 'page');
+      else anchor.removeAttribute('aria-current');
+    }
+    if (moveFocus) {
+      main.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    }
+  }
+
+  window.addEventListener('hashchange', () => render(true));
+  render();
+})();
