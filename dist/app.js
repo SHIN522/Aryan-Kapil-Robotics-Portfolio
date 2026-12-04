@@ -153,8 +153,8 @@
     title.append('Get in ', el('em', '', 'touch.'));
     const heading = header('detail-head', 'Contact', title);
     const content = el('div', 'detail-content contact-links');
-    const emails = ['arkapil2007251@gmail.com', 'aryan.kapil.btech2024@sitpune.edu.in'];
-    content.append(...emails.map(email => link('mailto:' + email, email)), link('https://github.com/SHIN522', 'GitHub'),
+    const email = 'arkapil2007251@gmail.com';
+    content.append(link('mailto:' + email, email), link('https://github.com/SHIN522', 'GitHub'),
       link('https://www.linkedin.com/in/aryan-kapil-29219b250/', 'LinkedIn'),
       link('https://aryankapil.netlify.app/work', 'Creative portfolio'), cv());
     article.append(heading, content);
